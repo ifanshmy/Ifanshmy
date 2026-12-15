@@ -30,7 +30,7 @@ I also love designing things you can hold. I model parts in CAD, test them with 
 
 <img src="assets/divider-g2.svg" width="100%" alt="">
 
-### Selected projects
+### Engineering projects
 
 <p align="center">
   <a href="https://ifanshmy.github.io/fuzzy-assignment-tesla/"><img src="assets/project-fuzzy.svg" width="49.2%" alt="Fuzzy Steering: Mamdani fuzzy inference system for autonomous steering, with live FIS charts and a 3D KL sim."></a>

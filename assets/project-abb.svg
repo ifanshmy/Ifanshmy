@@ -8,28 +8,51 @@
   .u { font: 700 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #38bdf8; }
   .mh { font: 700 10px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; fill: #38bdf8; letter-spacing: 1.4px; }
   .ms { font: 600 9.5px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; fill: #6b727e; }
-  .live { animation: pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes pulse { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
-  .arm1 { animation: swing1 3.8s ease-in-out infinite alternate; transform-origin: 48px 144px; }
-  @keyframes swing1 { 0% { transform: rotate(-10deg); } 100% { transform: rotate(9deg); } }
-  .arm2 { animation: swing2 3.8s ease-in-out infinite alternate; transform-origin: 78px 88px; }
-  @keyframes swing2 { 0% { transform: rotate(15deg); } 100% { transform: rotate(-11deg); } }
+
+  /* Analytical IK joint keyframes (8.8s industrial cycle, -1.9s phase offset) */
+  .j1 { animation: j1-rot 8.8s -1.9s infinite; }
+  @keyframes j1-rot { 0% { transform: rotate(-87.66deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 12% { transform: rotate(-87.66deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 24% { transform: rotate(-107.03deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 40% { transform: rotate(-39.05deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 52% { transform: rotate(-35.81deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 64% { transform: rotate(-35.81deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 76% { transform: rotate(-39.05deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 90% { transform: rotate(-107.03deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 100% { transform: rotate(-87.66deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } }
+  .j2 { animation: j2-rot 8.8s -1.9s infinite; }
+  @keyframes j2-rot { 0% { transform: rotate(138.32deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 12% { transform: rotate(138.32deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 24% { transform: rotate(115.47deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 40% { transform: rotate(27.49deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 52% { transform: rotate(55.22deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 64% { transform: rotate(55.22deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 76% { transform: rotate(27.49deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 90% { transform: rotate(115.47deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 100% { transform: rotate(138.32deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } }
+  .j3 { animation: j3-rot 8.8s -1.9s infinite; }
+  @keyframes j3-rot { 0% { transform: rotate(-50.65deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 12% { transform: rotate(-50.65deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 24% { transform: rotate(-8.45deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 40% { transform: rotate(11.56deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 52% { transform: rotate(-19.42deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 64% { transform: rotate(-19.42deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 76% { transform: rotate(11.56deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 90% { transform: rotate(-8.45deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } 100% { transform: rotate(-50.65deg); animation-timing-function: cubic-bezier(.4,0,.2,1); } }
+
+  /* Seamless physical handoff between feeder pad, gripper, and tray slot 4 */
+  .m-pad { animation: pad-vis 8.8s -1.9s infinite; }
+  @keyframes pad-vis {
+    0%, 11.9% { opacity: 1; }
+    12%, 78% { opacity: 0; }
+    84%, 100% { opacity: 1; }
+  }
+  .m-held { animation: held-vis 8.8s -1.9s steps(1, end) infinite; }
+  @keyframes held-vis {
+    0%, 11.9% { opacity: 0; }
+    12%, 57.9% { opacity: 1; }
+    58%, 100% { opacity: 0; }
+  }
+  .m-seat { animation: seat-vis 8.8s -1.9s infinite; }
+  @keyframes seat-vis {
+    0%, 57.9% { opacity: 0; }
+    58%, 88% { opacity: 1; }
+    95%, 100% { opacity: 0; }
+  }
+  .aroll { animation: abb-roll 8.8s -1.9s infinite; }
+  @keyframes abb-roll {
+  0%, 16% { transform: translateY(0px); animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  22%, 44% { transform: translateY(-20px); animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  50%, 68% { transform: translateY(-40px); animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  74%, 94% { transform: translateY(-60px); animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  100% { transform: translateY(-80px); }
+}
 </style>
 <defs>
-  <radialGradient id="glow-abb" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(510 50) scale(260 200)">
-    <stop offset="0" stop-color="#0ea5e9" stop-opacity=".22"/>
-    <stop offset=".6" stop-color="#2563eb" stop-opacity=".06"/>
-    <stop offset="1" stop-color="#2563eb" stop-opacity="0"/>
-  </radialGradient>
+  <clipPath id="abb-rclip"><rect x="0" y="0" width="178" height="20"/></clipPath>
 </defs>
 
 <rect x=".5" y=".5" width="589" height="269" rx="18" fill="#0d0f12" stroke="#2a2e35"/>
-<rect x="1" y="1" width="588" height="268" rx="17.5" fill="url(#glow-abb)"/>
 
-<!-- Left column -->
 <g transform="translate(30 0)">
   <circle cx="4.5" cy="40" r="4" fill="#38bdf8"/>
-  <circle class="live" cx="4.5" cy="40" r="4" fill="#38bdf8"/>
   <text class="k" x="16" y="44">ROBOTICS SIMULATION · 6-DOF</text>
 
   <text class="t" x="0" y="92">ABB <tspan>IRB 4600</tspan></text>
@@ -40,10 +63,8 @@
   <g transform="translate(0 176)">
     <rect x="0" y="0" width="58" height="24" rx="12" fill="#15181d" stroke="#2a2e35"/>
     <text class="tag" x="29" y="16" text-anchor="middle">6-DOF</text>
-
     <rect x="66" y="0" width="76" height="24" rx="12" fill="#15181d" stroke="#2a2e35"/>
     <text class="tag" x="104" y="16" text-anchor="middle">Robotics</text>
-
     <rect x="150" y="0" width="90" height="24" rx="12" fill="#15181d" stroke="#2a2e35"/>
     <text class="tag" x="195" y="16" text-anchor="middle">EV Battery</text>
   </g>
@@ -51,16 +72,14 @@
   <text class="u" x="0" y="238">github.com/ifanshmy/6-DOF-ABB-IRB-4600… →</text>
 </g>
 
-<!-- Hairline divider -->
 <line x1="368" y1="26" x2="368" y2="244" stroke="#2a2e35"/>
 
-<!-- Right 6-DOF Robot Cell Blueprint stage -->
 <g transform="translate(384 26)">
   <text class="mh" x="0" y="16">6-DOF · EV PACK CELL</text>
 
   <rect x="0" y="28" width="178" height="162" rx="12" fill="#12151a" stroke="#22262e"/>
 
-  <!-- Subtle CAD grid -->
+  <!-- CAD workcell grid -->
   <g stroke="#1b2029" stroke-width="1">
     <line x1="12" y1="68" x2="166" y2="68"/>
     <line x1="12" y1="108" x2="166" y2="108"/>
@@ -69,44 +88,60 @@
     <line x1="112" y1="40" x2="112" y2="156"/>
   </g>
 
-  <!-- Trajectory envelope arc -->
-  <path d="M98 78 Q134 70 144 126" fill="none" stroke="#38bdf8" stroke-opacity=".35" stroke-width="1.3" stroke-dasharray="3.5 3"/>
+  <!-- Pick-and-place gantry path guide (exact waypoints: 84,126 -> 84,90 -> 154,90 -> 154,126) -->
+  <path d="M84 126 L84 90 L154 90 L154 126" fill="none" stroke="#38bdf8" stroke-opacity=".22" stroke-width="1.1" stroke-dasharray="3 3"/>
 
-  <!-- Robot base pedestal -->
-  <rect x="30" y="144" width="36" height="12" rx="3" fill="#222730" stroke="#38404d" stroke-width="1"/>
-  <rect x="38" y="138" width="20" height="6" rx="2" fill="#2c3340"/>
+  <!-- Pick staging pad -->
+  <rect x="74" y="152" width="20" height="4" rx="1.5" fill="#2a303c"/>
+  <rect class="m-pad" x="79" y="138" width="10" height="14" rx="1.5" fill="#38bdf8" fill-opacity=".48" stroke="#38bdf8" stroke-width="1"/>
 
-  <!-- EV Battery Pack Tray (4-module housing) -->
-  <g transform="translate(106 134)">
-    <rect x="0" y="0" width="56" height="22" rx="3.5" fill="#0d0f12" stroke="#38bdf8" stroke-width="1.3"/>
-    <rect x="4" y="4" width="10" height="14" rx="1.5" fill="#38bdf8" fill-opacity=".28"/>
-    <rect x="17" y="4" width="10" height="14" rx="1.5" fill="#38bdf8" fill-opacity=".28"/>
-    <rect x="30" y="4" width="10" height="14" rx="1.5" fill="#38bdf8" fill-opacity=".28"/>
-    <rect x="43" y="4" width="9" height="14" rx="1.5" fill="none" stroke="#38bdf8" stroke-opacity=".55" stroke-dasharray="2 2"/>
+  <!-- EV Battery Pack Tray (4 slots; slot 4 at x=149..159, y=138..152) -->
+  <g>
+    <rect x="106" y="134" width="58" height="22" rx="3.5" fill="#0d0f12" stroke="#38bdf8" stroke-width="1.3"/>
+    <rect x="110" y="138" width="10" height="14" rx="1.5" fill="#38bdf8" fill-opacity=".28"/>
+    <rect x="123" y="138" width="10" height="14" rx="1.5" fill="#38bdf8" fill-opacity=".28"/>
+    <rect x="136" y="138" width="10" height="14" rx="1.5" fill="#38bdf8" fill-opacity=".28"/>
+    <rect x="149" y="138" width="10" height="14" rx="1.5" fill="none" stroke="#38bdf8" stroke-opacity=".45" stroke-dasharray="2 2"/>
+    <rect class="m-seat" x="149" y="138" width="10" height="14" rx="1.5" fill="#38bdf8" fill-opacity=".55" stroke="#38bdf8" stroke-width="1"/>
   </g>
 
-  <!-- Articulated 6-DOF Arm -->
-  <g class="arm1">
-    <!-- Link 1 -->
-    <line x1="48" y1="142" x2="78" y2="88" stroke="#c9ced8" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="48" cy="142" r="6" fill="#38bdf8" stroke="#0d0f12" stroke-width="2"/>
-    <g class="arm2">
-      <!-- Link 2 -->
-      <line x1="78" y1="88" x2="128" y2="96" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-      <!-- Wrist + parallel gripper + held battery module -->
-      <line x1="128" y1="96" x2="128" y2="108" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M120 108 L136 108 M120 108 L120 116 M136 108 L136 116" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
-      <rect x="123" y="110" width="10" height="11" rx="1.5" fill="#38bdf8" fill-opacity=".45" stroke="#38bdf8" stroke-width="1"/>
-      <circle cx="128" cy="96" r="4" fill="#38bdf8" stroke="#0d0f12" stroke-width="1.5"/>
+  <!-- Robot base pedestal at (42, 144) -->
+  <rect x="24" y="144" width="36" height="12" rx="3" fill="#222730" stroke="#38404d" stroke-width="1"/>
+  <rect x="32" y="138" width="20" height="6" rx="2" fill="#2c3340"/>
+
+  <!-- Analytical-IK 6-DOF Articulated Arm (nested local transforms, origin=0,0 at each joint!) -->
+  <g transform="translate(42 144)">
+    <g class="j1">
+      <!-- Link 1: length 66 -->
+      <line x1="0" y1="0" x2="66" y2="0" stroke="#c9ced8" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="0" cy="0" r="5.5" fill="#38bdf8" stroke="#0d0f12" stroke-width="2"/>
+      <!-- Elbow at (66, 0) -->
+      <g transform="translate(66 0)">
+        <g class="j2">
+          <!-- Link 2: length 62 -->
+          <line x1="0" y1="0" x2="62" y2="0" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- Wrist at (62, 0) with exact vertical counter-rotation -->
+          <g transform="translate(62 0)">
+            <g class="j3">
+              <line x1="0" y1="0" x2="0" y2="10" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M-7 10 L7 10 M-7 10 L-7 16 M7 10 L7 16" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- Held module: exact 10x14 matching pick pad and slot 4 -->
+              <rect class="m-held" x="-5" y="12" width="10" height="14" rx="1.5" fill="#38bdf8" fill-opacity=".55" stroke="#38bdf8" stroke-width="1"/>
+            </g>
+            <circle cx="0" cy="0" r="3.8" fill="#38bdf8" stroke="#0d0f12" stroke-width="1.4"/>
+          </g>
+        </g>
+        <circle cx="0" cy="0" r="5" fill="#38bdf8" stroke="#0d0f12" stroke-width="1.8"/>
+      </g>
     </g>
-    <circle cx="78" cy="88" r="5.5" fill="#38bdf8" stroke="#0d0f12" stroke-width="1.8"/>
   </g>
 
   <text class="ms" x="14" y="178">BASE · J1–J6</text>
   <text class="ms" x="164" y="178" text-anchor="end">MODULE 4/4</text>
 
-  <!-- Bottom status strip -->
-  <text class="ms" x="0" y="210">WORKCELL</text>
-  <text class="mh" x="178" y="210" text-anchor="end">PICK &amp; PLACE</text>
+  <text class="ms" x="0" y="212">PHASE</text>
+  <g transform="translate(0 198)" clip-path="url(#abb-rclip)">
+    <g class="aroll"><text class="mh" x="178" y="14" text-anchor="end">PICK CELL</text><text class="mh" x="178" y="34" text-anchor="end">TRANSIT</text><text class="mh" x="178" y="54" text-anchor="end">SEAT 4/4</text><text class="mh" x="178" y="74" text-anchor="end">RETURN</text><text class="mh" x="178" y="94" text-anchor="end">PICK CELL</text></g>
+  </g>
 </g>
 </svg>

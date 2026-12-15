@@ -7,29 +7,25 @@
   .tag { font: 600 11px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; fill: #c9ced8; }
   .u { font: 700 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #34d399; }
   .mh { font: 700 10px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; fill: #34d399; letter-spacing: 1.4px; }
-  .ms { font: 600 10px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; fill: #6b727e; }
-  .mv { font: 800 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #ffffff; letter-spacing: -0.6px; }
-  .mc { font: 700 11px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; fill: #e2e8f0; }
-  .live { animation: pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes pulse { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
-  .arc { stroke-dasharray: 226; stroke-dashoffset: 68; animation: load 3.8s ease-in-out infinite alternate; }
-  @keyframes load { 0% { stroke-dashoffset: 108; } 100% { stroke-dashoffset: 42; } }
+  .ms { font: 600 9.5px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; fill: #6b727e; }
+  .mv { font: 800 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #ffffff; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+  .mc { font: 700 11px ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; fill: #e2e8f0; font-variant-numeric: tabular-nums; }
+  .arc { stroke-dasharray: 226.2; animation: arc-step 9.8s -5.1s infinite; }
+  @keyframes arc-step { 0.0% { stroke-dashoffset: 79.2; } 17.0% { stroke-dashoffset: 79.2; animation-timing-function: cubic-bezier(.35,0,.2,1); } 25.0% { stroke-dashoffset: 27.1; } 42.0% { stroke-dashoffset: 27.1; animation-timing-function: cubic-bezier(.35,0,.2,1); } 50.0% { stroke-dashoffset: 153.8; } 67.0% { stroke-dashoffset: 153.8; animation-timing-function: cubic-bezier(.35,0,.2,1); } 75.0% { stroke-dashoffset: 208.1; } 92.0% { stroke-dashoffset: 208.1; animation-timing-function: cubic-bezier(.35,0,.2,1); } 100% { stroke-dashoffset: 79.2; } }
+  .rw { animation: mudo-w 9.8s -5.1s infinite; }
+  @keyframes mudo-w { 0.0% { transform: translateY(0px); } 17.0% { transform: translateY(0px); animation-timing-function: cubic-bezier(.35,0,.2,1); } 25.0% { transform: translateY(-26px); } 42.0% { transform: translateY(-26px); animation-timing-function: cubic-bezier(.35,0,.2,1); } 50.0% { transform: translateY(-52px); } 67.0% { transform: translateY(-52px); animation-timing-function: cubic-bezier(.35,0,.2,1); } 75.0% { transform: translateY(-78px); } 92.0% { transform: translateY(-78px); animation-timing-function: cubic-bezier(.35,0,.2,1); } 100% { transform: translateY(-104px); } }
+  .ra { animation: mudo-a 9.8s -5.1s infinite; }
+  @keyframes mudo-a { 0.0% { transform: translateY(0px); } 17.0% { transform: translateY(0px); animation-timing-function: cubic-bezier(.35,0,.2,1); } 25.0% { transform: translateY(-18px); } 42.0% { transform: translateY(-18px); animation-timing-function: cubic-bezier(.35,0,.2,1); } 50.0% { transform: translateY(-36px); } 67.0% { transform: translateY(-36px); animation-timing-function: cubic-bezier(.35,0,.2,1); } 75.0% { transform: translateY(-54px); } 92.0% { transform: translateY(-54px); animation-timing-function: cubic-bezier(.35,0,.2,1); } 100% { transform: translateY(-72px); } }
 </style>
 <defs>
-  <radialGradient id="glow-mudo" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(510 50) scale(260 200)">
-    <stop offset="0" stop-color="#10b981" stop-opacity=".20"/>
-    <stop offset=".6" stop-color="#059669" stop-opacity=".05"/>
-    <stop offset="1" stop-color="#059669" stop-opacity="0"/>
-  </radialGradient>
+  <clipPath id="mw-clip"><rect x="0" y="0" width="90" height="26"/></clipPath>
+  <clipPath id="ma-clip"><rect x="0" y="0" width="56" height="18"/></clipPath>
 </defs>
 
 <rect x=".5" y=".5" width="589" height="269" rx="18" fill="#0d0f12" stroke="#2a2e35"/>
-<rect x="1" y="1" width="588" height="268" rx="17.5" fill="url(#glow-mudo)"/>
 
-<!-- Left column -->
 <g transform="translate(30 0)">
   <circle cx="4.5" cy="40" r="4" fill="#34d399"/>
-  <circle class="live" cx="4.5" cy="40" r="4" fill="#34d399"/>
   <text class="k" x="16" y="44">IOT &amp; EMBEDDED · ESP32</text>
 
   <text class="t" x="0" y="92">Mudo <tspan>Smart Plug</tspan></text>
@@ -40,13 +36,10 @@
   <g transform="translate(0 176)">
     <rect x="0" y="0" width="58" height="24" rx="12" fill="#15181d" stroke="#2a2e35"/>
     <text class="tag" x="29" y="16" text-anchor="middle">ESP32</text>
-
     <rect x="66" y="0" width="50" height="24" rx="12" fill="#15181d" stroke="#2a2e35"/>
     <text class="tag" x="91" y="16" text-anchor="middle">C++</text>
-
     <rect x="124" y="0" width="52" height="24" rx="12" fill="#15181d" stroke="#2a2e35"/>
     <text class="tag" x="150" y="16" text-anchor="middle">LVGL</text>
-
     <rect x="184" y="0" width="88" height="24" rx="12" fill="#15181d" stroke="#2a2e35"/>
     <text class="tag" x="228" y="16" text-anchor="middle">PlatformIO</text>
   </g>
@@ -54,37 +47,32 @@
   <text class="u" x="0" y="238">github.com/ifanshmy/Mudo-Smart-Plug →</text>
 </g>
 
-<!-- Hairline divider -->
 <line x1="368" y1="26" x2="368" y2="244" stroke="#2a2e35"/>
 
-<!-- Right LVGL Power Meter stage -->
 <g transform="translate(384 26)">
-  <text class="mh" x="0" y="16">PZEM-004T · LIVE</text>
+  <text class="mh" x="0" y="16">PZEM-004T · LOAD</text>
 
   <rect x="0" y="28" width="178" height="126" rx="12" fill="#12151a" stroke="#22262e"/>
 
-  <!-- Precision circular dial -->
   <circle cx="89" cy="91" r="42" fill="none" stroke="#1e242c" stroke-width="1" stroke-dasharray="2 4"/>
   <circle cx="89" cy="91" r="36" fill="none" stroke="#222831" stroke-width="5.5"/>
   <circle class="arc" cx="89" cy="91" r="36" fill="none" stroke="#34d399" stroke-width="5.5" stroke-linecap="round" transform="rotate(-90 89 91)"/>
 
-  <!-- Center power readout -->
-  <path d="M90.5 67 L85.5 74.5 L89.2 74.5 L87.8 81 L93 73.5 L89.2 73.5 Z" fill="#34d399"/>
-  <text class="mv" x="89" y="102" text-anchor="middle">327</text>
-  <text class="ms" x="89" y="116" text-anchor="middle">WATTS</text>
+  <path d="M90.5 66 L85.5 73.5 L89.2 73.5 L87.8 80 L93 72.5 L89.2 72.5 Z" fill="#34d399"/>
+  <g transform="translate(44 82)" clip-path="url(#mw-clip)"><g class="rw"><text class="mv" x="45" y="20" text-anchor="middle">327</text><text class="mv" x="45" y="46" text-anchor="middle">486</text><text class="mv" x="45" y="72" text-anchor="middle">142</text><text class="mv" x="45" y="98" text-anchor="middle">18</text><text class="mv" x="45" y="124" text-anchor="middle">327</text></g></g>
+  <text class="ms" x="89" y="117" text-anchor="middle">WATTS</text>
 
-  <!-- 3-column hardware telemetry strip -->
   <g transform="translate(0 166)">
     <rect x="0" y="0" width="56" height="44" rx="9" fill="#12151a" stroke="#22262e"/>
-    <text class="ms" x="28" y="16" text-anchor="middle">VOLT</text>
-    <text class="mc" x="28" y="33" text-anchor="middle">230V</text>
+    <text class="ms" x="28" y="15" text-anchor="middle">VOLT</text>
+    <g transform="translate(0 20)" clip-path="url(#ma-clip)"><g class="ra"><text class="mc" x="28" y="13" text-anchor="middle">230V</text><text class="mc" x="28" y="31" text-anchor="middle">229V</text><text class="mc" x="28" y="49" text-anchor="middle">230V</text><text class="mc" x="28" y="67" text-anchor="middle">231V</text><text class="mc" x="28" y="85" text-anchor="middle">230V</text></g></g>
 
     <rect x="61" y="0" width="56" height="44" rx="9" fill="#12151a" stroke="#22262e"/>
-    <text class="ms" x="89" y="16" text-anchor="middle">AMP</text>
-    <text class="mc" x="89" y="33" text-anchor="middle">1.42A</text>
+    <text class="ms" x="89" y="15" text-anchor="middle">AMP</text>
+    <g transform="translate(61 20)" clip-path="url(#ma-clip)"><g class="ra"><text class="mc" x="28" y="13" text-anchor="middle">1.42A</text><text class="mc" x="28" y="31" text-anchor="middle">2.12A</text><text class="mc" x="28" y="49" text-anchor="middle">0.62A</text><text class="mc" x="28" y="67" text-anchor="middle">0.08A</text><text class="mc" x="28" y="85" text-anchor="middle">1.42A</text></g></g>
 
     <rect x="122" y="0" width="56" height="44" rx="9" fill="#12151a" stroke="#22262e"/>
-    <text class="ms" x="150" y="16" text-anchor="middle">FREQ</text>
+    <text class="ms" x="150" y="15" text-anchor="middle">FREQ</text>
     <text class="mc" x="150" y="33" text-anchor="middle">50Hz</text>
   </g>
 </g>
