@@ -30,6 +30,17 @@ I also love designing things you can hold. I model parts in CAD, test them with 
 
 <img src="assets/divider-g2.svg" width="100%" alt="">
 
+### Selected projects
+
+<p align="center">
+  <a href="https://ifanshmy.github.io/fuzzy-assignment-tesla/"><img src="assets/project-fuzzy.svg" width="49.2%" alt="Fuzzy Steering: Mamdani fuzzy inference system for autonomous steering, with live FIS charts and a 3D KL sim."></a>
+  <a href="https://ifanshmy.github.io/cnc-failure-dashboard/"><img src="assets/project-cnc.svg" width="49.2%" alt="CNC Predictor: Interactive machine learning dashboard for CNC tool wear and failure prediction."></a>
+  <a href="https://github.com/ifanshmy/Mudo-Smart-Plug"><img src="assets/project-mudo.svg" width="49.2%" alt="Mudo Smart Plug: ESP32 power-monitoring smart plug with PZEM-004T, LVGL touch UI, DHT sensors and async web control."></a>
+  <a href="https://github.com/ifanshmy/6-DOF-ABB-IRB-4600-Industrial-Robot-Simulation"><img src="assets/project-abb.svg" width="49.2%" alt="ABB IRB 4600: 6-DOF industrial robot arm simulation for automated EV battery module pack loading."></a>
+</p>
+
+<img src="assets/divider-g2.svg" width="100%" alt="">
+
 ### Toolkit
 
 <img src="assets/toolkit-g5.svg" width="100%" alt="Web and software: HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind, Three.js, Python, FastAPI, PostgreSQL, GitHub Actions. Design and engineering: CATIA, Fusion 360, Inventor, ANSYS, CFD. Electronics and making: ESP32, Arduino, 3D printing. Photo and video: Lightroom Classic, Photoshop, Illustrator, DaVinci Resolve. Off the screen: photography, travel, editing, designing.">
