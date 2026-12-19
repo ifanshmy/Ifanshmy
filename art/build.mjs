@@ -170,7 +170,55 @@ assert.deepEqual(stats([0, 2, 3, 0, 9, 0].map(count => ({ count }))),
   { total: 14, active: 3, streak: 2, best: { start: 4, end: 4, sum: 9 } });
 assert.equal(stats([{ count: 0 }]).best, undefined);
 
-// The last weeks as solid blocks on an isometric plate, one per active day.
+// Pixel monster, 8px cells. B body, S shade, L belly, O back crystals, H horn, W/K eye, T tooth, M mouth.
+const MONSTER = `
+................H...H.......
+................HH..HH......
+...............BBBBBBBB.....
+..............BBBBBBBBBB....
+............O.BBBBBWKBBBBB..
+............OOBBBBBWKBBBBBB.
+.............OBBBBBBBBBBBBB.
+..........O..BBBBBBBBBBBBB..
+..........OO.BBBBBBMTMTM....
+...........OOBBBBBB.........
+.......O....SBBBBBB.........
+.......OO..SBBBBLLLB........
+........OOOSBBBLLLLLB.......
+.....O...SBBBBBLLLLLBBB.....
+.....OO..SBBBBLLLLLLBBBB....
+......OOSSBBBBLLLLLLB.BB....
+.......SSBBBBBLLLLLLB.......
+...O..SSBBBBBBLLLLLLB.......
+...OOSSBBBBBBBLLLLLLB.......
+....SSSBBBBBBBBLLLLBB.......
+.O.SSS.SBBBBBBBBBBBBB.......
+.OSSS...SBBBBB..BBBBB.......
+SSS.....SBBBB....BBBB.......
+S.......SBBBBB...BBBBB......`.trim().split('\n');
+const monster = () => {
+  const fill = { B: '#6d5cc0', S: '#4a3d8f', L: '#ffd3a1', H: '#ffe9c4', W: '#fff', K: '#1a0b26', T: '#fff', M: '#3a1230' };
+  const cell = (x, y, color, extra = '') => `<rect x="${x * 8}" y="${y * 8}" width="7.4" height="7.4" rx="1.5" fill="${color}" ${extra}/>`;
+  const body = MONSTER.map((row, y) => [...row].map((ch, x) => ch === '.' ? '' : ch === 'O'
+    ? cell(x, y, SUN[Math.min(4, Math.floor(y / 4.5))]) + cell(x, y, '#fff6dc', `class="crystal" style="animation-delay:${(-y * .04 - 11).toFixed(2)}s"`)
+    : cell(x, y, fill[ch])).join('')).join('');
+  const jaw = [17, 18, 19, 20, 21, 22, 23].map(x => cell(x, 9, '#5d4daa')).join('');
+  return `<g class="hop">${body}<g class="jaw">${jaw}</g><g class="lid">${cell(19, 4, fill.B)}${cell(20, 4, fill.B)}${cell(19, 5, fill.S)}${cell(20, 5, fill.S)}</g></g>`;
+};
+
+// Pixel jet facing left, 5px cells, with a contrail behind it.
+const jet = () => {
+  const fill = { G: '#dfe3f2', D: '#8f95ba', C: SUN[0], R: SUN[2], F: '#fff6dc' };
+  const rows = ['.........RR.', '........GGR.', '..CCGGGGGGG.', 'GGGGGGGGGGGF', '....DDDDD...', '......DDDD..'];
+  return `<rect x="62" y="15.5" width="150" height="3" rx="1.5" fill="url(#trail)"/>` + rows.map((row, y) => [...row].map((ch, x) => ch === '.' ? ''
+    : `<rect x="${x * 5}" y="${y * 5}" width="4.6" height="4.6" rx="1" fill="${fill[ch]}"/>`).join('')).join('');
+};
+const burst = (x, y, cls) => `<g transform="translate(${x} ${y})"><circle class="boom ${cls}" r="52" fill="url(#spark)"/>` + Array.from({ length: 12 }, (_, i) => {
+  const angle = i / 12 * 2 * Math.PI + .3, r = 52 + i * 17 % 34;
+  return `<rect class="bit ${cls}" style="--x:${(Math.cos(angle) * r).toFixed(0)}px;--y:${(Math.sin(angle) * r).toFixed(0)}px" x="-5" y="-5" width="9" height="9" rx="1.5" fill="${['#fff6dc', SUN[0], SUN[2]][i % 3]}"/>`;
+}).join('') + '</g>';
+
+// The last weeks as solid blocks on an isometric plate, one per active day, under attack by a monster.
 function signal(days) {
   const WEEKS = 8, tw = 44, th = 19, a = tw - 3, c = th - 1.4;
   const s = stats(days), b = s.best, n = b && b.end - b.start + 1, plural = (v, w) => v === 1 ? w : w + 's';
@@ -182,17 +230,37 @@ function signal(days) {
   const plate = cells.map(p => `<path transform="${at(p)}" d="${tile}" fill="#231a38" stroke="#3a2c56"/>`).join('');
   const months = cells.filter(p => p.d === 6 && p.date.slice(8) <= '07').map(p =>
     `<g transform="${at(p)}">${text(-34, 38, 16, 600, new Date(p.date).toLocaleString('en', { month: 'short', timeZone: 'UTC' }), '', mid + ' style="fill:#c9c2d8"')}</g>`).join('');
+  // The beam turns from 64 to 12 degrees around the mouth between 51% and 66% of the loop; each block falls as it passes.
+  const LOOP = 12, mouth = [592, 142];
+  const hit = p => {
+    const angle = Math.atan2(186 + (p.w + p.d) * th - mouth[1], 760 + (p.w - p.d) * tw - mouth[0]) * 180 / Math.PI;
+    return LOOP * (.51 + .15 * Math.min(1, Math.max(0, (64 - angle) / 52)));
+  };
   // Back to front. Each block slides through a clip that ends at its own footprint, so it sinks into the plate undistorted.
   const blocks = cells.filter(p => p.count).sort((p, q) => p.w + p.d - q.w - q.d).map(p => {
     const h = +(10 + 150 * p.count / max).toFixed(1);
     const color = b && p.i >= b.start && p.i <= b.end ? SUN[0] : SUN[Math.min(4, 1 + Math.floor((1 - Math.sqrt(p.count / max)) * 5))];
     const wall = (side, shade) => { const d = `M${side * a} ${-h}L0 ${c - h}V${c}L${side * a} 0z`; return `<path d="${d}" fill="${color}"/><path d="${d}" fill="#1a0b26" opacity="${shade}"/>`; };
-    return `<g transform="${at(p)}" clip-path="url(#ground)"><g class="block" style="--h:${h}px;animation-delay:${((p.w + p.d) * .13 - 2).toFixed(2)}s">${wall(-1, .36)}${wall(1, .6)}<path transform="translate(0 ${-h})" d="${tile}" fill="${color}"/></g></g>`;
+    return `<g transform="${at(p)}" clip-path="url(#ground)"><g class="block" style="--h:${h}px;animation-delay:${(hit(p) - 1.5 * LOOP).toFixed(2)}s">${wall(-1, .36)}${wall(1, .6)}<path transform="translate(0 ${-h})" d="${tile}" fill="${color}"/></g><ellipse class="flash" style="animation-delay:${(hit(p) - 1.5 * LOOP).toFixed(2)}s" cy="-8" rx="${a}" ry="26" fill="url(#spark)"/>${[-18, 14].map((x, k) => `<rect class="ember" style="--x:${k ? 16 : -12}px;animation-delay:${(hit(p) - 1.5 * LOOP + k * .12).toFixed(2)}s" x="${x}" y="-8" width="6" height="6" rx="1.2" fill="${color}"/>`).join('')}</g>`;
   }).join('');
   const big = (y, v, label, color = INK) => text(44, y, 46, 800, v, '', `letter-spacing="-1.5" style="fill:${color}"`) + text(44, y + 29, 18, 500, label, '', 'style="fill:#c9c2d8"');
-  return svg(1200, 540, '.block{animation:block 12s infinite both}@keyframes block{0%{transform:translateY(var(--h));animation-timing-function:cubic-bezier(.16,1,.3,1)}14%,82%{transform:none;animation-timing-function:cubic-bezier(.6,0,.8,.3)}92%,to{transform:translateY(var(--h))}}',
-    surface(1200, 540, `<defs><radialGradient id="bg" gradientUnits="userSpaceOnUse" cx="800" cy="320" r="640"><stop stop-color="#4a2058"/><stop offset=".5" stop-color="#1d1233"/><stop offset="1" stop-color="#0e0b1a"/></radialGradient><clipPath id="ground"><path d="M${-a} -400H${a}V0L0 ${c}L${-a} 0z"/></clipPath></defs>
-<rect width="1200" height="540" fill="url(#bg)"/>${plate}${months}${blocks}
+  return svg(1200, 540, `.block{animation:block ${LOOP}s infinite both}@keyframes block{0%,50%{transform:none;animation-timing-function:cubic-bezier(.5,0,.9,.5)}56%,76%{transform:translateY(var(--h));animation-timing-function:cubic-bezier(.16,1,.3,1)}90%,to{transform:none}}
+.flash{opacity:0;animation:flash ${LOOP}s infinite}@keyframes flash{0%,49%{opacity:0}51%{opacity:1}58%,to{opacity:0}}
+.beam{opacity:0;animation:beam ${LOOP}s linear infinite}@keyframes beam{0%,50%{opacity:0;transform:rotate(64deg) scale(.5,.3)}51%{opacity:1;transform:rotate(64deg) scale(.6,1)}66%{opacity:1;transform:rotate(12deg) scale(1,1)}67.5%,to{opacity:0;transform:rotate(12deg) scale(1,.1)}}
+.jaw{transform:translateY(-8px);animation:jaw ${LOOP}s infinite}@keyframes jaw{0%,44%,70%,to{transform:translateY(-8px)}48%,67%{transform:none}}
+.crystal{opacity:0;animation:crystal ${LOOP}s infinite}@keyframes crystal{0%,30%{opacity:0}42%,64%{opacity:1}72%,to{opacity:0}}
+.lid{opacity:0;animation:lid 4s steps(1) infinite}@keyframes lid{0%{opacity:0}94%{opacity:1}98%{opacity:0}}
+.hop{animation:hop ${LOOP}s infinite}@keyframes hop{0%,10%,17%,22%,28%,36%,76%,84%,to{transform:none}5%,25%,32%{transform:translateY(-3px)}14.5%,19.5%{transform:translate(-7px,1px)}46%{transform:translate(-8px,0)}50%,66%{transform:translate(4px,2px)}80%,88%{transform:translateY(-12px)}}
+.jet{animation:jet ${LOOP}s linear infinite both}.jet2{animation-name:jet2;animation-delay:.5s}@keyframes jet{0%{transform:translate(1260px,62px)}14%{transform:translate(640px,52px)}16%{transform:translate(550px,28px) rotate(16deg)}20%{transform:translate(370px,-70px) rotate(30deg)}20.01%,72%{transform:translate(330px,-90px) scaleX(-1) rotate(-20deg)}77%{transform:translate(600px,30px) scaleX(-1) rotate(-8deg)}79%{transform:translate(700px,44px) scaleX(-1)}90%,to{transform:translate(1500px,20px) scaleX(-1)}}
+@keyframes jet2{0%{transform:translate(1260px,62px)}10%{transform:translate(817px,55px)}15%{transform:translate(620px,-10px) rotate(22deg)}20%{transform:translate(400px,-130px) rotate(30deg)}20.01%,72%{transform:translate(330px,-90px) scaleX(-1) rotate(-20deg)}77%{transform:translate(600px,30px) scaleX(-1) rotate(-8deg)}79%{transform:translate(700px,44px) scaleX(-1)}90%,to{transform:translate(1500px,20px) scaleX(-1)}}
+.shot{opacity:0;animation:shot ${LOOP}s linear infinite}.s2{animation-name:shot2}@keyframes shot{0%,7.9%{opacity:0;transform:translate(905px,78px) rotate(-14deg)}8%{opacity:1;transform:translate(905px,78px) rotate(-14deg)}14%{opacity:1;transform:translate(545px,168px) rotate(-14deg)}14.1%,to{opacity:0;transform:translate(545px,168px) rotate(-14deg)}}@keyframes shot2{0%,12.9%{opacity:0;transform:translate(880px,112px) rotate(-17deg)}13%{opacity:1;transform:translate(880px,112px) rotate(-17deg)}19%{opacity:1;transform:translate(530px,219px) rotate(-17deg)}19.1%,to{opacity:0;transform:translate(530px,219px) rotate(-17deg)}}
+.boom{opacity:0;animation:boom ${LOOP}s infinite}.bit{opacity:0;animation:bit ${LOOP}s infinite}.b2{animation-delay:.6s}@keyframes boom{0%,13.9%{opacity:0;transform:scale(.3)}14.2%{opacity:1;transform:scale(1.2)}19%,to{opacity:0;transform:scale(1.6)}}@keyframes bit{0%,13.9%{opacity:0;transform:none}14%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.1,.8,.4,1)}20%,to{opacity:0;transform:translate(var(--x),var(--y)) rotate(90deg)}}
+.ember{opacity:0;animation:ember ${LOOP}s infinite}@keyframes ember{0%,50%{opacity:0;transform:none}51%{opacity:1;transform:none;animation-timing-function:ease-out}64%,to{opacity:0;transform:translate(var(--x),-74px) rotate(140deg)}}
+.ring{opacity:0;animation:ring ${LOOP}s infinite}@keyframes ring{0%,49.5%{opacity:0;transform:scale(.1)}50%{opacity:.9;transform:scale(.1);animation-timing-function:ease-out}60%,to{opacity:0;transform:scale(1)}}
+.shake{animation:shake ${LOOP}s linear infinite}@keyframes shake{0%,51%,67%,to{transform:none}53%,57%,61%,65%{transform:translate(2px,-1px)}55%,59%,63%{transform:translate(-2px,1px)}}
+.charge{opacity:0;animation:charge ${LOOP}s infinite}@keyframes charge{0%,36%{opacity:0;transform:scale(.2)}50%,65%{opacity:1;transform:none}69%,to{opacity:0;transform:scale(.4)}}`,
+    surface(1200, 540, `<defs><radialGradient id="bg" gradientUnits="userSpaceOnUse" cx="800" cy="320" r="640"><stop stop-color="#4a2058"/><stop offset=".5" stop-color="#1d1233"/><stop offset="1" stop-color="#0e0b1a"/></radialGradient><clipPath id="ground"><path d="M${-a} -400H${a}V0L0 ${c}L${-a} 0z"/></clipPath><radialGradient id="spark"><stop stop-color="#fff6dc"/><stop offset=".4" stop-color="${SUN[0]}" stop-opacity=".8"/><stop offset="1" stop-color="${SUN[3]}" stop-opacity="0"/></radialGradient><linearGradient id="trail"><stop stop-color="#fff6dc" stop-opacity=".7"/><stop offset="1" stop-color="${SUN[3]}" stop-opacity="0"/></linearGradient><linearGradient id="ray" gradientUnits="userSpaceOnUse" x1="0" x2="480" y1="0" y2="0"><stop stop-color="#fff6dc"/><stop offset=".35" stop-color="${SUN[0]}"/><stop offset=".75" stop-color="${SUN[3]}" stop-opacity=".85"/><stop offset="1" stop-color="${SUN[4]}" stop-opacity="0"/></linearGradient></defs>
+<rect width="1200" height="540" fill="url(#bg)"/><ellipse cx="510" cy="170" rx="190" ry="150" fill="url(#spark)" opacity=".1"/><g transform="translate(400 72)">${monster()}</g><g class="jet">${jet()}</g><g class="jet jet2"><g transform="translate(34 32) scale(.82)">${jet()}</g></g>${['shot', 'shot s2'].map(c => `<g class="${c}"><rect x="12" y="-2" width="90" height="4" rx="2" fill="url(#trail)"/><rect y="-3.5" width="15" height="7" rx="2" fill="#fff"/></g>`).join('')}${burst(545, 168, '')}${burst(530, 219, 'b2')}<g class="shake">${plate}${months}${blocks}</g><g transform="translate(${mouth})"><g class="beam"><path d="M0-6L480-30V30L0 6z" fill="url(#ray)" opacity=".55"/><path d="M0-4L480-11V11L0 4z" fill="url(#ray)"/></g><circle class="ring" r="70" fill="none" stroke="${SUN[0]}" stroke-width="4"/><circle class="charge" r="24" fill="url(#spark)"/></g>
 ${big(84, s.total, plural(s.total, 'contribution') + ' in the last year')}${big(196, s.active, 'active ' + plural(s.active, 'day'))}${big(308, s.streak, 'days, longest streak')}${b ? big(420, b.sum, `in the busiest run, ${n} ${plural(n, 'day')}`, SUN[0]) : ''}
 ${text(1156, 506, 17, 500, `Last ${WEEKS} weeks. One block per active day, taller means busier.`, 'd', end)}`));
 }

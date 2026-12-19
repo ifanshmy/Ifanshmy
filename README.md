@@ -32,7 +32,7 @@ I also love designing things you can hold. I model parts in CAD, test them with 
 #### Contributions
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/ifanshmy/ifanshmy/output/signal.svg" width="100%" alt="My GitHub contributions from the last eight weeks as solid 3D blocks, one per active day. Taller blocks are busier days and the busiest run glows amber.">
+<img src="https://raw.githubusercontent.com/ifanshmy/ifanshmy/output/signal.svg" width="100%" alt="My GitHub contributions from the last eight weeks as solid 3D blocks, one per active day. Taller blocks are busier days and the busiest run glows amber. Two pixel jets fire at a small pixel monster, it knocks the blocks down with its beam, then they rebuild.">
 </p>
 
 <picture>
