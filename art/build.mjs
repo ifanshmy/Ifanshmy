@@ -96,7 +96,25 @@ const plain = s => s.replace(/<[^>]*>/g, '').trim();
 const all = (s, cls) => [...s.matchAll(new RegExp(`<text class="${cls}"[^>]*>(.*?)</text>`, 'g'))].map(m => plain(m[1]));
 
 // The scene files keep their own text and motion; only the housing and colours change here.
-function card(name, hue) {
+// Two comets gliding round the border: soft gradient discs on a path, no blur filter, so every frame is cheap to draw.
+const LAP = 12;
+const ring = (w, h) => {
+  const box = (i, r) => `M${i + r} ${i}H${w - i - r}A${r} ${r} 0 0 1 ${w - i} ${i + r}V${h - i - r}A${r} ${r} 0 0 1 ${w - i - r} ${h - i}H${i + r}A${r} ${r} 0 0 1 ${i} ${h - i - r}V${i + r}A${r} ${r} 0 0 1 ${i + r} ${i}Z`;
+  // back: how far behind the head, as a share of the lap. Negative delays place it; offset-distance holds it there for reduced motion.
+  const disc = (r, fill, opacity, back) => [0, .5].map(side => {
+    const at = (side + .2 - back + 1) % 1;
+    return `<circle class="orb" r="${r}" fill="url(#o${fill})" opacity="${opacity.toFixed(2)}" style="offset-distance:${(at * 100).toFixed(2)}%;animation-delay:${(-at * LAP).toFixed(3)}s"/>`;
+  }).join('');
+  const tail = Array.from({ length: 12 }, (_, i) => 11 - i).map(i => disc(62 - i * 2, Math.min(4, Math.floor(i / 2.4)), (1 - i / 12) ** 1.3, i * .0115)).join('');
+  return {
+    css: `.orb{offset-path:path('${box(1.5, 14.5)}');offset-rotate:0deg;animation:orb ${LAP}s linear infinite}@keyframes orb{from{offset-distance:0%}to{offset-distance:100%}}`,
+    body: `<defs>${sunset('sun')}${[...SUN, '#fff3dc'].map((c, i) => `<radialGradient id="o${i}"><stop stop-color="${c}"/><stop offset=".35" stop-color="${c}" stop-opacity=".62"/><stop offset=".7" stop-color="${c}" stop-opacity=".14"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}<clipPath id="rim"><path clip-rule="evenodd" d="${box(0, 16)}${box(3, 13)}"/></clipPath></defs>
+<g clip-path="url(#fr)">${disc(120, 3, .2, .09)}${disc(130, 2, .26, .045)}${disc(110, 1, .34, 0)}</g>
+<path d="${box(1, 15)}" fill="none" stroke="url(#sun)" stroke-width="1.5" stroke-opacity=".35"/><g clip-path="url(#rim)">${tail}${disc(34, 5, 1, 0)}</g>`,
+  };
+};
+
+function card(name, hue, lit) {
   const s = scene(name), accent = s.match(/\.u {[^}]*fill: (#\w+)/g).pop().match(/#\w+/)[0];
   const tint = x => x.replaceAll(accent, hue);
   const css = tint(s.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/@font-face[^}]*}/, '').replace(/ text {[^}]*}/, '')).replace(/fill: #6b727e/g, `fill: ${DIM}`);
@@ -105,9 +123,9 @@ function card(name, hue) {
   assert(right, name + ': unexpected scene layout');
   const footage = tint(right.replace(/<\/svg>\s*$/, ''));
   const [p1, p2] = all(left, 'p');
-  return svg(1200, 252, css, defs + surface(1200, 252, `<rect x="752" width="448" height="252" fill="#13161b"/><g transform="translate(792 4)">${footage}
+  return svg(1200, 252, css + (lit ? ring(1200, 252).css : ''), defs + surface(1200, 252, `<rect x="752" width="448" height="252" fill="#13161b"/><g transform="translate(792 4)">${footage}
 ${text(40, 78, 44, 800, all(left, 't')[0], '', 'letter-spacing="-1.2"')}${text(712, 74, 15, 600, all(left, 'tag').join(' &#160;&#160;&#160; '), 'd', end)}
-${text(40, 124, 20.5, 500, p1, 'd')}${text(40, 153, 20.5, 500, p2, 'd')}${text(40, 208, 17, 700, all(left, 'u')[0], '', `style="fill:${hue}"`)}`));
+${text(40, 124, 20.5, 500, p1, 'd')}${text(40, 153, 20.5, 500, p2, 'd')}${text(40, 208, 17, 700, all(left, 'u')[0], '', `style="fill:${hue}"`)}`) + (lit ? ring(1200, 252).body : ''));
 }
 
 function toolkit() {
@@ -279,7 +297,7 @@ if (mode === 'signal') {
   mkdirSync(new URL('assets/', root), { recursive: true });
   const save = (name, s) => writeFileSync(new URL('assets/' + name + '.svg', root), s);
   save('hero', hero());
-  ['tradedesk', 'cnc', 'fuzzy', 'mudo', 'abb'].forEach((n, i) => save(n, card(n, [SUN[1], SUN[0], SUN[2], SUN[3], SUN[4]][i])));
+  ['tradedesk', 'cnc', 'fuzzy', 'mudo', 'abb'].forEach((n, i) => save(n, card(n, [SUN[1], SUN[0], SUN[2], SUN[3], SUN[4]][i], n === 'abb')));
   save('line', line());
   save('toolkit', toolkit());
   save('end', closing());

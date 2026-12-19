@@ -44,13 +44,13 @@ I also love designing things you can hold. I model parts in CAD, test them with 
 
 #### Engineering projects
 
+<a href="https://github.com/ifanshmy/6-DOF-ABB-IRB-4600-Industrial-Robot-Simulation"><img src="./assets/abb.svg" width="100%" alt="ABB IRB 4600: 6-DOF industrial robot arm simulation for automated EV battery module pick-and-place pack assembly."></a>
+
 <a href="https://ifanshmy.github.io/fuzzy-assignment-tesla/"><img src="./assets/fuzzy.svg" width="100%" alt="Fuzzy Steering: Mamdani fuzzy inference system for autonomous steering, with live FIS charts and a 3D Kuala Lumpur driving sim."></a>
 
 <a href="https://ifanshmy.github.io/cnc-failure-dashboard/"><img src="./assets/cnc.svg" width="100%" alt="CNC Predictor: Interactive machine learning dashboard for CNC tool wear, spindle torque monitoring and failure risk prediction."></a>
 
 <a href="https://github.com/ifanshmy/Mudo-Smart-Plug"><img src="./assets/mudo.svg" width="100%" alt="Mudo Smart Plug: ESP32 power-monitoring smart plug with PZEM-004T metering, LVGL touch interface, DHT sensors and async web control."></a>
-
-<a href="https://github.com/ifanshmy/6-DOF-ABB-IRB-4600-Industrial-Robot-Simulation"><img src="./assets/abb.svg" width="100%" alt="ABB IRB 4600: 6-DOF industrial robot arm simulation for automated EV battery module pick-and-place pack assembly."></a>
 
 <img src="./assets/line.svg" width="100%" alt="">
 
