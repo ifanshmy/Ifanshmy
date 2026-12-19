@@ -1,5 +1,5 @@
 <p align="center">
-<img src="./assets/hero.svg" width="100%" alt="Hi there, I'm Irfan Syahmi. Student and builder based in Malaysia, designing calm, useful web apps, currently building TradeDesk. A cinema camera monitor: the autofocus moves from a notification to a sticky note reading Engineer? Developer? Traveler?, then locks onto the name.">
+<img src="./assets/hero.svg" width="100%" alt="Hi there, I'm Irfan Syahmi. Student and builder based in Malaysia, designing calm, useful web apps and things you can hold. A cinema camera monitor: the autofocus moves from a notification to a sticky note reading Engineer? Developer? Traveler?, then locks onto the name.">
 </p>
 
 <p align="center">

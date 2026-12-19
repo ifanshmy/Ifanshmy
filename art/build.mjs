@@ -86,7 +86,7 @@ ${sunset('sun')}<radialGradient id="glow"><stop stop-color="#6b2f2a" stop-opacit
 <rect class="v" width="1200" height="600" fill="url(#vig)"/><g class="note" opacity=".92">${note}</g>
 <g class="nb" filter="url(#far)">${name(INK, 0)}</g><g class="n">${name('#37c3e6', -1.8)}${name('#ff4b5c', 1.8)}${name('#fff', 0)}</g>
 <g fill="none" stroke-width="3"><path class="f1" d="${corners(852, 76, 294, 116, 18)}" stroke="${INK}"/><path class="f2" d="${corners(26, 48, 206, 192, 18)}" stroke="${INK}"/><path class="fn" stroke-width="4" d="${corners(240, 234, 720, 116, 30)}" stroke="url(#sun)"/></g>
-<g class="w">${text(600, 200, 26, 500, "Hi there, I'm", '', mid)}${text(600, 402, 26, 700, 'Student &amp; builder, based in Malaysia', '', mid)}${text(600, 438, 21, 500, 'I design calm, useful web apps, currently building TradeDesk', 'd', mid)}</g>
+<g class="w">${text(600, 200, 26, 500, "Hi there, I'm", '', mid)}${text(600, 402, 26, 700, 'Student &amp; builder, based in Malaysia', '', mid)}${text(600, 438, 21, 500, 'I design calm, useful web apps and things you can hold', 'd', mid)}</g>
 <circle class="rec" cx="38" cy="38" r="6" fill="#ff4b3e"/>${text(54, 44, 16, 700, 'REC', 'm')}${text(1162, 44, 16, 700, '@ifanshmy', 'm d', end)}
 <path d="${ticks}" stroke="${DIM}" stroke-width="1.5" opacity=".7"/><path class="mark" d="M700 561l-6-9h12z" fill="${HOT}"/>
 </g>`);
