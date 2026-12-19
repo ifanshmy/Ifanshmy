@@ -1,6 +1,6 @@
-name: Contribution snake
+name: Contribution art
 
-# Redraws the animated contribution snake on the profile once a day (and on demand).
+# Redraws the contribution blocks and snake on the profile once a day (and on demand).
 on:
   schedule:
     - cron: "17 3 * * *"
@@ -16,12 +16,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
+      - name: Draw the blocks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api graphql -f login='${{ github.repository_owner }}' \
+            -f query='query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{weeks{contributionDays{date count:contributionCount}}}}}}' \
+            --jq '[.data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays[]]' > days.json
+          node art/build.mjs signal days.json dist
       - uses: Platane/snk@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/snake.svg?palette=github-light&color_snake=#8e2de2&color_dots=#ebedf0,#ffc9c2,#ff7a6b,#d6336c,#8e2de2
-            dist/snake-dark.svg?palette=github-dark&color_snake=#b868f5&color_dots=#161b22,#5b1d2a,#a3263f,#c42f8c,#8e2de2
+            dist/snake.svg?palette=github-light&color_snake=#1b1e25&color_dots=#ebedf0,#ffb454,#ff8a4c,#f0568f,#c070f0
+            dist/snake-dark.svg?palette=github-dark&color_snake=#f4f4f6&color_dots=#161b22,#c070f0,#f0568f,#ff8a4c,#ffb454
       - uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
